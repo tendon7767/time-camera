@@ -188,29 +188,75 @@ function safeFileName(value) {
   return value.replace(/[\\/:*?"<>|\s]+/g, "-").replace(/^-+|-+$/g, "") || "photo";
 }
 
-async function savePhoto(blob, serial) {
-  const fileName = `地址相機-${safeFileName(serial)}.jpg`;
-  const file = new File([blob], fileName, { type: "image/jpeg" });
+const album = document.querySelector("#album");
+const viewer = document.querySelector("#viewer");
+const photo = document.querySelector("#savedPhoto");
+const download = document.querySelector("#downloadPhoto");
+const share = document.querySelector("#sharePhoto");
+const older = document.querySelector("#older");
+const newer = document.querySelector("#newer");
+const albumStatus = document.querySelector("#albumStatus");
+let selectedId;
+let unsaved = null;
+let viewVersion = 0;
 
-  if (navigator.canShare?.({ files: [file] })) {
-    try {
-      await navigator.share({ files: [file], title: fileName });
-      return "照片已產生，可從分享選單儲存或傳送。";
-    } catch (error) {
-      if (error.name !== "AbortError") console.error(error);
-    }
-  }
-
-  const objectUrl = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = objectUrl;
-  link.download = fileName;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(objectUrl), 2000);
-  return "照片已下載。";
+function photoTransaction(mode, operation) {
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open("time-camera-photos", 1);
+    open.onupgradeneeded = () => open.result.createObjectStore("photos", { autoIncrement: true });
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      try {
+        const tx = db.transaction("photos", mode);
+        tx.onabort = () => reject(tx.error);
+        const request = operation(tx.objectStore("photos"));
+        tx.oncomplete = () => resolve(request.result);
+      } catch (error) {
+        reject(error);
+      } finally {
+        db.close();
+      }
+    };
+  });
 }
+
+async function showPhoto(direction = "prev", range = null) {
+  const version = ++viewVersion;
+  try {
+    const cursor = unsaved ? null : await photoTransaction("readonly", store => store.openCursor(range, direction));
+    if (version !== viewVersion) return;
+    const record = unsaved || cursor?.value;
+    if (!record) {
+      albumStatus.textContent = range ? "已到最後一張" : "尚無照片";
+      return;
+    }
+    selectedId = cursor?.key;
+    if (photo.src) URL.revokeObjectURL(photo.src);
+    photo.src = download.href = URL.createObjectURL(record.blob);
+    download.download = "地址相機-" + safeFileName(record.serial) + "-" + (selectedId ?? "未存") + ".jpg";
+    const file = new File([record.blob], download.download, { type: "image/jpeg" });
+    share.hidden = !navigator.canShare?.({ files: [file] });
+    share.onclick = async () => {
+      try {
+        await navigator.share({ files: [file] });
+      } catch (error) {
+        if (error.name !== "AbortError") albumStatus.textContent = "分享失敗，請用下載另存。";
+      }
+    };
+    older.disabled = newer.disabled = Boolean(unsaved);
+    albumStatus.textContent = unsaved ? "尚未存入本機，請在下一次拍照前下載這張照片。" : "流水號：" + record.serial;
+    viewer.hidden = false;
+  } catch (error) {
+    albumStatus.textContent = "無法讀取本機照片，請檢查瀏覽器儲存設定。";
+  }
+}
+
+album.ontoggle = () => {
+  if (album.open) showPhoto();
+};
+older.onclick = () => showPhoto("prev", IDBKeyRange.upperBound(selectedId, true));
+newer.onclick = () => showPhoto("next", IDBKeyRange.lowerBound(selectedId, true));
 
 async function capturePhoto() {
   const address = elements.address.value.trim();
@@ -229,6 +275,7 @@ async function capturePhoto() {
   if (!elements.video.videoWidth || state.busy) return;
 
   state.busy = true;
+  elements.serial.disabled = elements.resetSerial.disabled = true;
   elements.capture.disabled = true;
   setMessage("正在製作照片…");
 
@@ -260,15 +307,26 @@ async function capturePhoto() {
       canvas.toBlob((result) => (result ? resolve(result) : reject(new Error("JPEG encoding failed"))), "image/jpeg", 0.94);
     });
 
-    const resultMessage = await savePhoto(blob, serial);
+    try {
+      await photoTransaction("readwrite", store => store.add({ blob, serial }));
+    } catch (error) {
+      unsaved = { blob, serial };
+      album.open = true;
+      await showPhoto();
+      setMessage("本機儲存失敗，請立即下載下方照片。流水號未變更。", true);
+      return;
+    }
+    unsaved = null;
+    if (album.open) showPhoto();
     elements.serial.value = incrementSerial(serial);
     updatePreview();
-    setMessage(`${resultMessage} 下一號：${elements.serial.value}`);
+    setMessage(`${serial} 已存入本機照片，下一號：${elements.serial.value}`);
   } catch (error) {
     console.error(error);
     setMessage("照片製作失敗，請再試一次。", true);
   } finally {
     state.busy = false;
+    elements.serial.disabled = elements.resetSerial.disabled = false;
     elements.capture.disabled = !state.stream;
   }
 }

@@ -1,4 +1,4 @@
-const CACHE_NAME = "address-camera-v2";
+const CACHE_NAME = "address-camera-v3";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -17,7 +17,7 @@ self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key)))),
+      .then((keys) => Promise.all(keys.filter((key) => key.startsWith("address-camera-") && key !== CACHE_NAME).map((key) => caches.delete(key)))),
   );
   self.clients.claim();
 });

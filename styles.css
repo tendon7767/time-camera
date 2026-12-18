@@ -1,3 +1,9 @@
+#album summary { padding: 10px 0; cursor: pointer; color: #bfdbfe; }
+#savedPhoto { width: 100%; max-height: 50vh; object-fit: contain; }
+#album nav { display: flex; justify-content: space-between; align-items: center; min-height: 48px; }
+#album button, #album a { padding: 12px 8px; color: #bfdbfe; }
+#album button:disabled { opacity: .4; }
+
 :root {
   color-scheme: dark;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;

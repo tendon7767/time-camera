@@ -41,6 +41,22 @@
         拍照並儲存
       </button>
 
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <details id="album">
+        <summary>本機照片</summary>
+        <p class="hint">照片只存在這個瀏覽器。清除網站資料或空間不足可能遺失，重要照片請另存。</p>
+        <p id="albumStatus" role="status"></p>
+        <div id="viewer" hidden>
+          <img id="savedPhoto" alt="已壓字的照片" />
+          <nav>
+            <button id="older" class="icon-button">較舊</button>
+            <a id="downloadPhoto">下載</a>
+            <button id="sharePhoto" class="icon-button">分享</button>
+            <button id="newer" class="icon-button">較新</button>
+          </nav>
+        </div>
+      </details>
+
       <section class="settings-card">
         <label for="address">地址</label>
         <div class="input-action-row">
@@ -57,7 +73,6 @@
         <p class="hint">可輸入 001、A-001 或工程A-0001，拍一張後自動加一。</p>
       </section>
 
-      <p id="message" class="message" role="status" aria-live="polite"></p>
       <p class="attribution">地址資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></p>
       <canvas id="photoCanvas" hidden></canvas>
     </main>
