@@ -36,6 +36,11 @@
 
       <button id="startCameraButton" class="button button-secondary" type="button">開啟相機</button>
 
+      <button id="captureButton" class="button button-primary" type="button" disabled>
+        <span class="shutter-dot" aria-hidden="true"></span>
+        拍照並儲存
+      </button>
+
       <section class="settings-card">
         <label for="address">地址</label>
         <div class="input-action-row">
@@ -51,11 +56,6 @@
         </div>
         <p class="hint">可輸入 001、A-001 或工程A-0001，拍一張後自動加一。</p>
       </section>
-
-      <button id="captureButton" class="button button-primary" type="button" disabled>
-        <span class="shutter-dot" aria-hidden="true"></span>
-        拍照並儲存
-      </button>
 
       <p id="message" class="message" role="status" aria-live="polite"></p>
       <p class="attribution">地址資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></p>

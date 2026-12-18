@@ -1,4 +1,4 @@
-const CACHE_NAME = "address-camera-v1";
+const CACHE_NAME = "address-camera-v2";
 const APP_FILES = [
   "./",
   "./index.html",
