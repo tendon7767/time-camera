@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#111827" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="地址相機" />
+    <title>地址流水號相機</title>
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="icon" href="icons/app-icon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header>
+        <div>
+          <p class="eyebrow">GPS ADDRESS CAMERA</p>
+          <h1>地址流水號相機</h1>
+        </div>
+        <span id="onlineBadge" class="badge">連線中</span>
+      </header>
+
+      <section class="camera-card" aria-label="相機預覽">
+        <video id="camera" autoplay playsinline muted></video>
+        <div id="cameraPlaceholder" class="camera-placeholder">
+          <span class="camera-icon" aria-hidden="true">◎</span>
+          <p>點擊下方按鈕開啟相機</p>
+        </div>
+        <div class="preview-stamp" aria-hidden="true">
+          <div id="previewAddress">尚未取得地址</div>
+          <div id="previewSerial">流水號：001</div>
+        </div>
+      </section>
+
+      <button id="startCameraButton" class="button button-secondary" type="button">開啟相機</button>
+
+      <section class="settings-card">
+        <label for="address">地址</label>
+        <div class="input-action-row">
+          <textarea id="address" rows="2" placeholder="GPS 取得後可手動修改"></textarea>
+          <button id="locateButton" class="icon-button" type="button" aria-label="重新定位">定位</button>
+        </div>
+        <p id="locationStatus" class="hint" role="status">準備取得 GPS 位置</p>
+
+        <label for="serial">目前流水號</label>
+        <div class="input-action-row serial-row">
+          <input id="serial" type="text" value="001" inputmode="text" autocomplete="off" />
+          <button id="resetSerialButton" class="icon-button" type="button">重設</button>
+        </div>
+        <p class="hint">可輸入 001、A-001 或工程A-0001，拍一張後自動加一。</p>
+      </section>
+
+      <button id="captureButton" class="button button-primary" type="button" disabled>
+        <span class="shutter-dot" aria-hidden="true"></span>
+        拍照並儲存
+      </button>
+
+      <p id="message" class="message" role="status" aria-live="polite"></p>
+      <p class="attribution">地址資料 © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap contributors</a></p>
+      <canvas id="photoCanvas" hidden></canvas>
+    </main>
+
+    <script src="app.js" defer></script>
+  </body>
+</html>

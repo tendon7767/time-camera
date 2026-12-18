@@ -1,0 +1,19 @@
+{
+  "name": "地址流水號相機",
+  "short_name": "地址相機",
+  "description": "將 GPS 地址與自訂流水號壓在照片上的相機",
+  "lang": "zh-Hant",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080b12",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
